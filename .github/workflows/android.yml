@@ -1,0 +1,33 @@
+name: 构建APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'zulu'
+
+      - name: 安装Gradle 8.2
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: 授予执行权限并构建Debug APK
+        run: gradle assembleDebug
+
+      - name: 上传APK产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: 息屏录像机APK
+          path: app/build/outputs/apk/debug/app-debug.apk
